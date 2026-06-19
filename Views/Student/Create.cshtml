@@ -1,0 +1,76 @@
+@model Student
+@{
+    ViewData["Title"] = "New Exam Entry";
+}
+
+<div class="card">
+    <h1>📝 New Exam Entry</h1>
+
+    <form asp-action="Create" method="post">
+        <div asp-validation-summary="ModelOnly" class="validation-summary-errors"></div>
+
+        <div class="form-group">
+            <label asp-for="Name"></label>
+            <input asp-for="Name" placeholder="e.g. Alice Johnson" />
+            <span asp-validation-for="Name" class="field-validation-error"></span>
+        </div>
+
+        <div class="divider"></div>
+        <h2>📊 Subject Scores <span style="color:var(--muted);font-size:.8rem;font-weight:400">(0 – 100)</span></h2>
+
+        <div class="score-grid">
+            <div class="form-group">
+                <label asp-for="MathScore"></label>
+                <input asp-for="MathScore" type="number" min="0" max="100" step="0.01" placeholder="0–100" />
+                <span asp-validation-for="MathScore" class="field-validation-error"></span>
+            </div>
+            <div class="form-group">
+                <label asp-for="EnglishScore"></label>
+                <input asp-for="EnglishScore" type="number" min="0" max="100" step="0.01" placeholder="0–100" />
+                <span asp-validation-for="EnglishScore" class="field-validation-error"></span>
+            </div>
+            <div class="form-group">
+                <label asp-for="PhysicsScore"></label>
+                <input asp-for="PhysicsScore" type="number" min="0" max="100" step="0.01" placeholder="0–100" />
+                <span asp-validation-for="PhysicsScore" class="field-validation-error"></span>
+            </div>
+            <div class="form-group">
+                <label asp-for="ChemistryScore"></label>
+                <input asp-for="ChemistryScore" type="number" min="0" max="100" step="0.01" placeholder="0–100" />
+                <span asp-validation-for="ChemistryScore" class="field-validation-error"></span>
+            </div>
+            <div class="form-group">
+                <label asp-for="BiologyScore"></label>
+                <input asp-for="BiologyScore" type="number" min="0" max="100" step="0.01" placeholder="0–100" />
+                <span asp-validation-for="BiologyScore" class="field-validation-error"></span>
+            </div>
+        </div>
+
+        <div class="actions">
+            <button type="submit" class="btn btn-primary">⚡ Calculate & Save</button>
+            <a asp-action="Index" class="btn btn-secondary">← Back to List</a>
+        </div>
+    </form>
+</div>
+
+<script>
+(function () {
+    const fields = ['MathScore','EnglishScore','PhysicsScore','ChemistryScore','HistoryScore'];
+    const inputs = fields.map(f => document.getElementById(f));
+    inputs.forEach(el => el && el.addEventListener('input', update));
+
+    function update() {
+        const vals = inputs.map(el => parseFloat(el?.value) || 0);
+        const avg  = vals.reduce((a, b) => a + b, 0) / vals.length;
+        const grade = avg >= 90 ? 'A' : avg >= 80 ? 'B' : avg >= 70 ? 'C' : avg >= 60 ? 'D' : 'F';
+        let preview = document.getElementById('live-preview');
+        if (!preview) {
+            preview = document.createElement('div');
+            preview.id = 'live-preview';
+            preview.style.cssText = 'margin-top:1rem;padding:.75rem 1rem;background:var(--surface);border:1px solid var(--border);border-radius:8px;font-size:.88rem;color:var(--muted)';
+            document.querySelector('form').appendChild(preview);
+        }
+        preview.innerHTML = `Live preview — Average: <strong style="color:var(--text)">${avg.toFixed(2)}</strong> &nbsp; Grade: <strong class="grade-${grade}">${grade}</strong>`;
+    }
+})();
+</script>

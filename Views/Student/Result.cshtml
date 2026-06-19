@@ -1,0 +1,74 @@
+@model Student
+@{
+    ViewData["Title"] = "Exam Result";
+    var subjects = new[] {
+        ("Math",      Model.MathScore),
+        ("English",   Model.EnglishScore),
+        ("Physics",   Model.PhysicsScore),
+        ("Chemistry", Model.ChemistryScore),
+        ("History",   Model.BiologyScore),
+    };
+}
+
+<div class="card">
+    <div style="font-size:1.1rem;color:var(--accent2);font-weight:600">@Model.Name</div>
+    <div class="meta">Submitted @Model.CreatedAt.ToLocalTime().ToString("dd MMM yyyy, HH:mm")</div>
+
+    <div class="stat-row">
+        <div class="stat-box">
+            <div class="label">Total</div>
+            <div class="value" style="color:var(--accent2)">@Model.StoredTotal.ToString("F1")</div>
+        </div>
+        <div class="stat-box">
+            <div class="label">Average</div>
+            <div class="value" style="color:var(--text)">@Model.StoredAverage.ToString("F2")</div>
+        </div>
+        <div class="stat-box">
+            <div class="label">Grade</div>
+            <div class="value grade-@Model.StoredGrade">@Model.StoredGrade</div>
+        </div>
+    </div>
+
+    <h2>Subject Breakdown</h2>
+    <table>
+        <thead>
+            <tr>
+                <th>Subject</th>
+                <th>Score</th>
+                <th style="width:40%">Progress</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var (name, score) in subjects)
+            {
+                <tr>
+                    <td>@name</td>
+                    <td><strong>@score.ToString("F1")</strong> <span style="color:var(--muted);font-size:.8rem">/ 100</span></td>
+                    <td>
+                        <div class="bar">
+                            <div class="bar-fill" style="width:@score%"></div>
+                        </div>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+
+    <div class="divider"></div>
+
+    @{
+        var gradeInfo = Model.StoredGrade switch {
+            "A" => ("🏆 Excellent!", "#22c55e"),
+            "B" => ("👍 Good Job!", "#84cc16"),
+            "C" => ("📘 Satisfactory", "#f59e0b"),
+            "D" => ("⚠️ Needs Improvement", "#f97316"),
+            _   => ("❌ Failing — Extra Support Needed", "#ef4444"),
+        };
+    }
+    <p style="color:@gradeInfo.Item2;font-weight:600">@gradeInfo.Item1</p>
+
+    <div class="actions">
+        <a asp-action="Create" class="btn btn-primary">+ New Entry</a>
+        <a asp-action="Index" class="btn btn-secondary">← All Students</a>
+    </div>
+</div>

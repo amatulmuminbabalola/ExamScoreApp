@@ -1,0 +1,111 @@
+@model IEnumerable<Student>
+@{
+    ViewData["Title"] = "All Students";
+    var list = Model.ToList();
+}
+
+<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1.5rem">
+    <h1 style="margin-bottom:0">👥 All Students</h1>
+    <a asp-action="Create" class="btn btn-primary">+ New Entry</a>
+</div>
+
+@if (!list.Any())
+{
+    <div class="card" style="text-align:center;padding:3rem">
+        <p style="font-size:2.5rem;margin-bottom:.5rem">📋</p>
+        <p style="color:var(--muted)">No students yet. Add the first entry!</p>
+        <div style="margin-top:1.5rem">
+            <a asp-action="Create" class="btn btn-primary">+ New Entry</a>
+        </div>
+    </div>
+}
+else
+{
+
+    var avgAll = list.Average(s => s.StoredAverage);
+    var topScore = list.Max(s => s.StoredTotal);
+    var counts = new Dictionary<string, int> { { "A", 0 }, { "B", 0 }, { "C", 0 }, { "D", 0 }, { "F", 0 } };
+    foreach (var s in list) { counts[s.StoredGrade]++; }
+    
+
+    <div class="stat-row" style="margin-bottom:1.5rem">
+        <div class="stat-box">
+            <div class="label">Total Students</div>
+            <div class="value" style="color:var(--accent2)">@list.Count</div>
+        </div>
+        <div class="stat-box">
+            <div class="label">Class Average</div>
+            <div class="value" style="color:var(--text);font-size:1.6rem">@avgAll.ToString("F1")</div>
+        </div>
+        <div class="stat-box">
+            <div class="label">Top Total</div>
+            <div class="value" style="color:#22c55e;font-size:1.6rem">@topScore.ToString("F1")</div>
+        </div>
+    </div>
+
+    <div class="card">
+        <table>
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>Name</th>
+                    <th>Total</th>
+                    <th>Average</th>
+                    <th>Grade</th>
+                    <th>Date</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                @{
+                    int rank = 1;
+                }
+                @foreach (var student in list.OrderByDescending(s => s.StoredTotal))
+                {
+                    <tr>
+                        <td style="color:var(--muted)">@rank</td>
+                        <td>
+                            <a asp-action="Result" asp-route-id="@student.Id"
+                               style="color:var(--text);text-decoration:none;font-weight:600">
+                                @student.Name
+                            </a>
+                        </td>
+                        <td><strong>@student.StoredTotal.ToString("F1")</strong></td>
+                        <td>@student.StoredAverage.ToString("F2")</td>
+                        <td>
+                            <span class="badge badge-@student.StoredGrade">@student.StoredGrade</span>
+                        </td>
+                        <td style="color:var(--muted);font-size:.82rem">
+                            @student.CreatedAt.ToLocalTime().ToString("dd MMM yyyy")
+                        </td>
+                        <td>
+                            <a asp-action="Result" asp-route-id="@student.Id" class="btn btn-secondary"
+                               style="padding:.35rem .8rem;font-size:.8rem">View</a>
+                            <a asp-action="Delete" asp-route-id="@student.Id" class="btn btn-danger"
+                               style="padding:.35rem .8rem;font-size:.8rem"
+                               onclick="return confirm('Delete @student.Name?')">✕</a>
+                        </td>
+                    </tr>
+                    rank++;
+                }
+            </tbody>
+        </table>
+    </div>
+
+    <div class="card" style="margin-top:1.5rem">
+        <h2>Grade Distribution</h2>
+        <div style="display:flex;gap:1rem;flex-wrap:wrap">
+            @foreach (var (grade, count) in counts)
+            {
+                var pct = list.Count > 0 ? (double)count / list.Count * 100 : 0;
+                <div style="flex:1;min-width:80px;text-align:center">
+                    <div class="grade-@grade" style="font-size:1.6rem;font-weight:800">@grade</div>
+                    <div style="color:var(--muted);font-size:.8rem">@count student@(count != 1 ? "s" : "")</div>
+                    <div class="bar" style="margin-top:.5rem">
+                        <div class="bar-fill" style="width:@pct%"></div>
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+}
